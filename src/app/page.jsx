@@ -56,7 +56,7 @@ export default function Home() {
             </Link>
             <Link
               href="#cta"
-              className="hidden rounded-full bg-primary-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-700 md:inline-flex md:text-sm"
+              className="hidden rounded-full bg-navy-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-navy-700 md:inline-flex md:text-sm"
             >
               Agenda tu Asesoría
             </Link>
@@ -69,12 +69,12 @@ export default function Home() {
         <section className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-16 pt-10 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:pb-24 lg:pt-16">
           {/* Columna texto */}
           <div className="max-w-xl space-y-6">
-            <p className="inline-flex items-center rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700 ring-1 ring-primary-100">
+            <p className="inline-flex items-center rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700 ring-1 ring-navy-100">
               Acompañamos el camino académico de tu hijo, paso a paso.
             </p>
             <h1 className="text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl lg:text-5xl">
               El éxito académico de tu hijo,
-              <span className="block text-primary-600">diseñado a su medida.</span>
+              <span className="block text-navy-600">diseñado a su medida.</span>
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
               Tutoría 100% personalizada que identifica sus barreras de aprendizaje y potencia sus
@@ -84,7 +84,7 @@ export default function Home() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="#cta"
-                className="inline-flex items-center justify-center rounded-full bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-primary-700"
+                className="inline-flex items-center justify-center rounded-full bg-navy-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-navy-700"
               >
                 Quiero un plan personalizado
               </Link>
@@ -115,7 +115,7 @@ export default function Home() {
 
           {/* Columna imagen hero */}
           <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-4 rounded-3xl bg-primary-100/50 blur-2xl" />
+            <div className="absolute -inset-4 rounded-3xl bg-navy-100/50 blur-2xl" />
             <div className="relative overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-xl">
               <Image
                 src="/imgs pagina web/imagen banner 1.png"
@@ -157,7 +157,7 @@ export default function Home() {
 
             <div className="mt-10 grid gap-6 text-left text-sm text-slate-600 md:grid-cols-3">
               <div className="rounded-2xl bg-brand-soft p-5 ring-1 ring-slate-100">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                <p className="text-xs font-semibold uppercase tracking-wide text-navy-600">
                   Paso 1
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-brand-navy">Diagnóstico claro</h3>
@@ -167,7 +167,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="rounded-2xl bg-brand-soft p-5 ring-1 ring-slate-100">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                <p className="text-xs font-semibold uppercase tracking-wide text-navy-600">
                   Paso 2
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-brand-navy">Match perfecto</h3>
@@ -177,7 +177,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="rounded-2xl bg-brand-soft p-5 ring-1 ring-slate-100">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                <p className="text-xs font-semibold uppercase tracking-wide text-navy-600">
                   Paso 3
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-brand-navy">Plan flexible</h3>
@@ -206,15 +206,15 @@ export default function Home() {
               </p>
               <ul className="mt-5 space-y-3 text-sm text-slate-600">
                 <li className="flex gap-2">
-                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary-500" />
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-navy-500" />
                   Primaria: bases sólidas en lectura, escritura y razonamiento lógico.
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary-500" />
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-navy-500" />
                   Secundaria: organización, manejo de carga académica y preparación de exámenes.
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary-500" />
+                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-navy-500" />
                   Preuniversitario: acompañamiento estratégico en cursos clave y simulacros.
                 </li>
               </ul>
@@ -251,7 +251,7 @@ export default function Home() {
 
             {/* Texto testimonio */}
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-navy-700">
                 Lo que dicen los padres de familia
               </p>
               <h2 className="mt-2 text-2xl font-bold text-brand-navy sm:text-3xl">
@@ -309,7 +309,7 @@ export default function Home() {
                     </label>
                     <input
                       type="text"
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-primary-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2"
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-navy-100 placeholder:text-slate-400 focus:border-navy-500 focus:ring-2"
                       placeholder="Ej. María Rodríguez"
                     />
                   </div>
@@ -319,7 +319,7 @@ export default function Home() {
                     </label>
                     <input
                       type="email"
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-primary-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2"
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-navy-100 placeholder:text-slate-400 focus:border-navy-500 focus:ring-2"
                       placeholder="tu@correo.com"
                     />
                   </div>
@@ -332,7 +332,7 @@ export default function Home() {
                     </label>
                     <input
                       type="tel"
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-primary-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2"
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-navy-100 placeholder:text-slate-400 focus:border-navy-500 focus:ring-2"
                       placeholder="+51 999 999 999"
                     />
                   </div>
@@ -341,7 +341,7 @@ export default function Home() {
                       Nivel escolar
                     </label>
                     <select
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-primary-100 focus:border-primary-500 focus:ring-2"
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-navy-100 focus:border-navy-500 focus:ring-2"
                       defaultValue=""
                     >
                       <option value="" disabled>
@@ -361,14 +361,14 @@ export default function Home() {
                   </label>
                   <textarea
                     rows={3}
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-primary-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none ring-navy-100 placeholder:text-slate-400 focus:border-navy-500 focus:ring-2"
                     placeholder="Cuéntanos brevemente qué te preocupa o qué esperas de la tutoría."
                   />
                 </div>
 
                 <button
                   type="button"
-                  className="mt-2 w-full rounded-full bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-primary-700"
+                  className="mt-2 w-full rounded-full bg-navy-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-navy-700"
                 >
                   Solicitar Diagnóstico Gratuito
                 </button>

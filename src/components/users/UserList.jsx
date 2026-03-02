@@ -21,32 +21,34 @@ const UserForm = ({ form, initialValues, onFinish, onCancel }) => {
       onFinish={onFinish}
     >
       <Form.Item
-        name="nombre"
-        label="Nombre"
-        rules={[{ required: true, message: 'Por favor ingrese el nombre' }]}
+        name="username"
+        label="Nombre de Usuario"
+        rules={[{ required: true, message: 'Por favor ingrese el nombre de usuario' }]}
       >
-        <Input />
+        <Input placeholder="jperéz" />
       </Form.Item>
 
       <Form.Item
-        name="correo"
-        label="Correo"
+        name="email"
+        label="Email"
         rules={[
-          { required: true, message: 'Por favor ingrese el correo' },
-          { type: 'email', message: 'Por favor ingrese un correo válido' }
+          { required: true, message: 'Por favor ingrese el email' },
+          { type: 'email', message: 'Por favor ingrese un email válido' }
         ]}
       >
-        <Input />
+        <Input placeholder="usuario@ejemplo.com" />
       </Form.Item>
 
       <Form.Item
-        name="rol"
-        label="Rol"
+        name="rol_id"
+        label="Rol del Sistema"
         rules={[{ required: true, message: 'Por favor seleccione un rol' }]}
       >
-        <Select>
-          <Option value="administrador">Administrador</Option>
-          <Option value="usuario">Usuario</Option>
+        <Select placeholder="Seleccionar rol">
+          <Option value={1}>ADMINISTRADOR</Option>
+          <Option value={2}>TRABAJADOR</Option>
+          <Option value={3}>PADRE</Option>
+          <Option value={4}>TUTOR</Option>
         </Select>
       </Form.Item>
 
@@ -63,7 +65,7 @@ const UserForm = ({ form, initialValues, onFinish, onCancel }) => {
         // Si es edición, mostrar opción para cambiar contraseña
         <>
           <Form.Item>
-            <Checkbox 
+            <Checkbox
               onChange={(e) => setShowPasswordField(e.target.checked)}
               style={{ marginBottom: '8px' }}
             >
@@ -80,7 +82,7 @@ const UserForm = ({ form, initialValues, onFinish, onCancel }) => {
                 { min: 6, message: 'La contraseña debe tener al menos 6 caracteres' }
               ]}
             >
-              <Input.Password 
+              <Input.Password
                 prefix={<LockOutlined />}
                 placeholder="Nueva contraseña"
               />
@@ -102,12 +104,12 @@ export default function UserList() {
 
   // Filtros locales (solo frontend)
   const filteredData = (allUsers || []).filter((user) => {
-    if (rol && user.rol !== rol) return false;
+    if (rol && user.rol_id !== rol) return false;
     if (!search) return true;
     const s = search.toLowerCase();
     return (
-      user.nombre?.toLowerCase().includes(s) ||
-      user.correo?.toLowerCase().includes(s)
+      user.username?.toLowerCase().includes(s) ||
+      user.email?.toLowerCase().includes(s)
     );
   });
 
@@ -174,17 +176,21 @@ export default function UserList() {
 
   const columns = [
     {
-      key: 'nombre',
-      header: 'Nombre'
+      key: 'username',
+      header: 'Nombre de Usuario'
     },
     {
-      key: 'correo',
-      header: 'Correo'
+      key: 'email',
+      header: 'Email'
     },
     {
       key: 'rol',
       header: 'Rol',
-      render: (row) => row.rol.charAt(0).toUpperCase() + row.rol.slice(1)
+      render: (row) => (
+        <Tag color={row.rol === 'ADMIN' ? 'gold' : row.rol === 'TRABAJADOR' ? 'blue' : 'default'}>
+          {row.rol}
+        </Tag>
+      )
     },
     {
       key: 'activo',
@@ -245,11 +251,13 @@ export default function UserList() {
           onChange={v => setRol(v)}
           value={rol}
         >
-          <Option value="administrador">Administrador</Option>
-          <Option value="usuario">Usuario</Option>
+          <Option value={1}>ADMIN</Option>
+          <Option value={2}>TRABAJADOR</Option>
+          <Option value={3}>PADRE</Option>
+          <Option value={4}>TUTOR</Option>
         </Select>
         <Input.Search
-          placeholder="Buscar por nombre o correo"
+          placeholder="Buscar por usuario o email"
           style={{ width: 250 }}
           allowClear
           value={search}

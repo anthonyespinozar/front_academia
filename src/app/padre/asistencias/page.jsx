@@ -2,13 +2,12 @@
 
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useMisHijos } from '@/hooks/usePadres';
-import { FormMarcarAsistencia } from '@/components/asistencia/FormMarcarAsistencia';
 import { ListaAsistencias } from '@/components/asistencia/ListaAsistencias';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 
 /**
- * Página para que el PADRE (rol_id = 3) marque asistencias de tutores
+ * Página para que el PADRE (rol_id = 3) vea asistencias de tutores
  * Ruta: /padre/asistencias
  */
 export default function PadreAsistenciasPage() {
@@ -32,8 +31,7 @@ export default function PadreAsistenciasPage() {
             Asistencias de tutores
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Marca la asistencia del tutor cuando llegue para la sesión con tu hijo. Solo puedes
-            marcar una asistencia por matrícula por día.
+            Consulta el historial de asistencias registradas por los tutores de tus hijos.
           </p>
         </div>
 
@@ -53,12 +51,10 @@ export default function PadreAsistenciasPage() {
           </div>
         ) : (
           <>
-            <FormMarcarAsistencia />
-
             {/* Lista de asistencias recientes */}
-            <div className="max-w-2xl">
+            <div className="max-w-4xl">
               <h2 className="text-lg font-semibold text-slate-900 mb-3">
-                Asistencias recientes
+                Historial de Asistencias
               </h2>
               <ListaAsistencias />
             </div>

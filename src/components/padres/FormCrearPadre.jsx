@@ -1,186 +1,333 @@
 'use client';
 
 import { useState } from 'react';
-import { createUser } from '@/services/userService';
-import { useCrearPadre } from '@/hooks/usePadresMutations';
-import { toast } from 'sonner';
-import { ROLES } from '@/utils/roles';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { padreSchema } from '@/schemas/personasSchemas';
+import { useRegistrarPadreCompleto } from '@/hooks/usePadresMutations';
+import { CredencialesDisplay } from '@/components/shared/CredencialesDisplay';
+import { User, Mail, Phone, MapPin, Lock, Key, FileText } from 'lucide-react';
 
 /**
- * Formulario para crear un padre de familia
- * Flujo:
- * 1. Crea un usuario con rol_id = 3 (PADRE)
- * 2. Crea el registro en la tabla padres con usuario_id + datos opcionales
- * 
- * Campos según BD:
- * - usuario_id (requerido, FK a usuarios)
- * - nombres (opcional)
- * - apellidos (opcional)
- * - telefono (opcional)
- * - direccion (opcional)
+ * Formulario para registrar un padre de familia
+ * Todos los campos son obligatorios según requisitos del negocio
+ * Usa react-hook-form + Zod para validación
  */
 export function FormCrearPadre({ onSuccess }) {
-  const crearPadreMutation = useCrearPadre();
-  const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    nombres: '',
-    apellidos: '',
-    telefono: '',
-    direccion: '',
+  const registrarMutation = useRegistrarPadreCompleto();
+  const [showCredenciales, setShowCredenciales] = useState(false);
+  const [credencialesGeneradas, setCredencialesGeneradas] = useState(null);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(padreSchema),
+    defaultValues: {
+      dni: '',
+      nombres: '',
+      apellidos: '',
+      email: '',
+      telefono: '',
+      password: '',
+      useAutoPassword: true,
+    },
   });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
+  const useAutoPassword = watch('useAutoPassword');
 
+  const onSubmit = async (data) => {
     try {
-      // Paso 1: Crear el usuario con rol PADRE
-      const usuario = await createUser({
-        email: formData.email.trim(),
-        password: formData.password,
-        rol_id: ROLES.PADRE, // 3
-      });
+      const dataToSend = {
+        tipo: 'PADRE',
+        dni: data.dni.trim(),
+        nombres: data.nombres.trim(),
+        apellidos: data.apellidos.trim(),
+        email: data.email.trim(),
+        telefono: data.telefono.trim(),
 
-      // Paso 2: Crear el registro en la tabla padres
-      // Solo enviamos campos que tengan valor (trim y verificar que no estén vacíos)
-      const datosPadre = {
-        usuario_id: usuario.id,
       };
 
-      if (formData.nombres?.trim()) {
-        datosPadre.nombres = formData.nombres.trim();
-      }
-      if (formData.apellidos?.trim()) {
-        datosPadre.apellidos = formData.apellidos.trim();
-      }
-      if (formData.telefono?.trim()) {
-        datosPadre.telefono = formData.telefono.trim();
-      }
-      if (formData.direccion?.trim()) {
-        datosPadre.direccion = formData.direccion.trim();
+      // Solo enviar password si no es automática y tiene valor
+      if (!data.useAutoPassword && data.password?.trim()) {
+        dataToSend.password = data.password.trim();
       }
 
-      await crearPadreMutation.mutateAsync(datosPadre);
+      const result = await registrarMutation.mutateAsync(dataToSend);
 
-      // Limpiar formulario solo si todo fue exitoso
-      setFormData({
-        email: '',
-        password: '',
-        nombres: '',
-        apellidos: '',
-        telefono: '',
-        direccion: '',
-      });
-
-      if (onSuccess) {
-        onSuccess(usuario);
+      // IMPORTANTE: Si hay credenciales, NO llamar a onSuccess todavía
+      // para que el modal no se desmonte al cambiar de vista en el padre
+      if (result.credenciales) {
+        setCredencialesGeneradas(result.credenciales);
+        setShowCredenciales(true);
+      } else if (onSuccess) {
+        onSuccess(result);
       }
+
+      // Limpiar formulario
+      reset();
     } catch (error) {
-      // Si falla la creación del padre pero el usuario ya fue creado,
-      // mostramos un mensaje específico
-      if (error?.message?.includes('ya está registrado')) {
-        toast.error('El usuario fue creado pero ya existe un registro de padre. Contacta al administrador.');
-      } else if (error?.message?.includes('Usuario no encontrado')) {
-        toast.error('Error al crear el usuario. Intenta nuevamente.');
+      console.error('Error al registrar padre:', error);
+
+      // Manejar errores específicos de duplicados
+      if (error.message === 'EMAIL_ALREADY_EXISTS') {
+        setError('email', {
+          type: 'manual',
+          message: 'Este correo electrónico ya está registrado'
+        });
+      } else if (error.message === 'DNI_ALREADY_EXISTS') {
+        setError('dni', {
+          type: 'manual',
+          message: 'Este DNI ya está registrado'
+        });
       }
-      // Los demás errores ya se manejan en los hooks con toast
-    } finally {
-      setIsLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Email <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-          />
+    <>
+      <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl space-y-6">
+        {/* Header */}
+        <div className="gradient-navy rounded-xl p-6 text-white shadow-navy">
+          <h2 className="text-2xl font-bold">Registrar Padre de Familia</h2>
+          <p className="mt-1 text-navy-100">
+            Complete todos los datos obligatorios para crear el usuario y perfil del padre
+          </p>
         </div>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Contraseña <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="password"
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            required
-            minLength={6}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-          />
+        {/* Form Card */}
+        <div className="card">
+          {/* Datos Personales */}
+          <div className="form-section">
+            <h3 className="form-section-title">
+              <FileText className="h-4 w-4" />
+              Datos Personales
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {/* DNI */}
+              <div>
+                <label className="label">
+                  DNI <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <FileText className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="text"
+                    {...register('dni')}
+                    maxLength={8}
+                    placeholder="12345678"
+                    className={`w-full rounded-lg border ${errors.dni
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.dni && (
+                  <p className="error-message">{errors.dni.message}</p>
+                )}
+              </div>
+
+              {/* Nombres */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Nombres <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <User className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="text"
+                    {...register('nombres')}
+                    placeholder="Juan Carlos"
+                    className={`w-full rounded-lg border ${errors.nombres
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.nombres && (
+                  <p className="mt-1 text-xs text-red-600">{errors.nombres.message}</p>
+                )}
+              </div>
+
+              {/* Apellidos */}
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Apellidos <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <User className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="text"
+                    {...register('apellidos')}
+                    placeholder="Pérez García"
+                    className={`w-full rounded-lg border ${errors.apellidos
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.apellidos && (
+                  <p className="mt-1 text-xs text-red-600">{errors.apellidos.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Datos de Contacto */}
+          <div className="form-section">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-700">
+              <Mail className="h-4 w-4" />
+              Datos de Contacto
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Email <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <Mail className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="email"
+                    {...register('email')}
+                    placeholder="padre@ejemplo.com"
+                    className={`w-full rounded-lg border ${errors.email
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.email && (
+                  <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+                )}
+              </div>
+
+              {/* Teléfono */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Teléfono <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <Phone className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="tel"
+                    {...register('telefono')}
+                    placeholder="+51 999 999 999"
+                    className={`w-full rounded-lg border ${errors.telefono
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.telefono && (
+                  <p className="mt-1 text-xs text-red-600">{errors.telefono.message}</p>
+                )}
+              </div>
+
+
+            </div>
+          </div>
+
+          {/* Configuración de Contraseña */}
+          <div className="form-section">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-700">
+              <Key className="h-4 w-4" />
+              Configuración de Acceso
+            </h3>
+
+            {/* Toggle Auto Password */}
+            <div className="mb-4 rounded-lg bg-slate-50 p-4">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register('useAutoPassword')}
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-2 focus:ring-primary-500"
+                />
+                <div className="flex-1">
+                  <span className="block text-sm font-medium text-slate-900">
+                    Generar contraseña automáticamente
+                  </span>
+                  <span className="block text-xs text-slate-600 mt-0.5">
+                    Se generará una contraseña segura de 8 caracteres que se mostrará al finalizar el registro
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            {/* Custom Password Field */}
+            {!useAutoPassword && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Contraseña Personalizada <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <Lock className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <input
+                    type="password"
+                    {...register('password')}
+                    placeholder="Mínimo 6 caracteres"
+                    className={`w-full rounded-lg border ${errors.password
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-primary-500 focus:ring-primary-100'
+                      } py-2.5 pl-10 pr-3 text-sm outline-none transition focus:ring-2`}
+                  />
+                </div>
+                {errors.password && (
+                  <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Nombres <span className="text-slate-400">(opcional)</span>
-          </label>
-          <input
-            type="text"
-            value={formData.nombres}
-            onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-            placeholder="Nombres del padre"
-          />
+        {/* Submit Button */}
+        <div className="flex gap-3">
+          <button
+            type="submit"
+            disabled={isSubmitting || registrarMutation.isPending}
+            className="btn-primary flex-1 px-6 py-3"
+          >
+            {isSubmitting || registrarMutation.isPending ? (
+              <>
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Registrando...
+              </>
+            ) : (
+              <>
+                <User className="h-4 w-4" />
+                Registrar Padre
+              </>
+            )}
+          </button>
         </div>
+      </form>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Apellidos <span className="text-slate-400">(opcional)</span>
-          </label>
-          <input
-            type="text"
-            value={formData.apellidos}
-            onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-            placeholder="Apellidos del padre"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Teléfono <span className="text-slate-400">(opcional)</span>
-          </label>
-          <input
-            type="tel"
-            value={formData.telefono}
-            onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-            placeholder="Ej: +51 999 999 999"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Dirección <span className="text-slate-400">(opcional)</span>
-          </label>
-          <textarea
-            value={formData.direccion}
-            onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-            rows={2}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-            placeholder="Dirección de residencia"
-          />
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        disabled={isLoading || crearPadreMutation.isPending}
-        className="mt-2 inline-flex w-full items-center justify-center rounded-full bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-400"
-      >
-        {isLoading || crearPadreMutation.isPending ? 'Creando...' : 'Crear padre de familia'}
-      </button>
-    </form>
+      {/* Modal de Credenciales */}
+      {showCredenciales && credencialesGeneradas && (
+        <CredencialesDisplay
+          credenciales={credencialesGeneradas}
+          tipo="PADRE"
+          onClose={() => {
+            setShowCredenciales(false);
+            if (onSuccess) onSuccess();
+          }}
+        />
+      )}
+    </>
   );
 }

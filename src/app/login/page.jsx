@@ -37,7 +37,8 @@ export default function LoginPage() {
     
     try {
       const response = await login({
-        email: formData.correo,
+        // El backend acepta email o username en el campo "login"
+        login: formData.correo,
         password: formData.password
       });
       
@@ -124,13 +125,13 @@ export default function LoginPage() {
         {/* Correo */}
         <div>
           <label htmlFor="correo" className="block text-sm font-medium text-gray-700">
-            Correo Electrónico
+            Correo electrónico o usuario
           </label>
           <div className="relative mt-1">
             <input
               id="correo"
               name="correo"
-              type="email"
+              type="text"
               autoComplete="email"
               required
               value={formData.correo}

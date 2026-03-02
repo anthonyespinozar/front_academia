@@ -1,14 +1,37 @@
-import { makeGetRequest } from '@/utils/api';
+import { makeGetRequest, makePostRequest, makePutRequest, makeDeleteRequest } from '@/utils/api';
 
-// Listar todos los cursos
-// NOTA: El backend no tiene endpoint específico para cursos aún
-// Por ahora retornamos un array vacío o datos mock
-// Cuando el backend implemente GET /api/cursos, usar ese endpoint
+/**
+ * Listar todos los cursos
+ * Todos los roles autenticados pueden ver cursos
+ */
 export async function listarCursos() {
-  // TODO: Implementar cuando el backend tenga el endpoint
-  // return await makeGetRequest('/api/cursos');
-  
-  // Por ahora retornamos array vacío
-  // El usuario puede crear matrículas sin curso o el backend puede tener cursos predefinidos
-  return [];
+  return await makeGetRequest('/api/cursos');
+}
+
+/**
+ * Obtener un curso específico
+ */
+export async function obtenerCurso(id) {
+  return await makeGetRequest(`/api/cursos/${id}`);
+}
+
+/**
+ * Crear curso (ADMIN/TRABAJADOR)
+ */
+export async function crearCurso(data) {
+  return await makePostRequest('/api/cursos', data);
+}
+
+/**
+ * Actualizar curso (ADMIN/TRABAJADOR)
+ */
+export async function actualizarCurso(id, data) {
+  return await makePutRequest(`/api/cursos/${id}`, data);
+}
+
+/**
+ * Eliminar curso (SOLO ADMIN)
+ */
+export async function eliminarCurso(id) {
+  return await makeDeleteRequest(`/api/cursos/${id}`);
 }

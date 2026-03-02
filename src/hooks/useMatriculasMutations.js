@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { crearMatricula, actualizarMatricula } from '@/services/matriculasService';
+import { crearMatricula, actualizarMatricula, cambiarEstadoMatricula, eliminarMatricula } from '@/services/matriculasService';
 import { toast } from 'sonner';
 
 // Hook para crear matrícula
@@ -38,4 +38,36 @@ export const useActualizarMatricula = () => {
   });
 
   return mutation;
+};
+
+// Hook para cambiar estado de matrícula
+export const useCambiarEstadoMatricula = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, estado }) => cambiarEstadoMatricula(id, estado),
+    onSuccess: () => {
+      toast.success('Estado de matrícula actualizado');
+      queryClient.invalidateQueries({ queryKey: ['matriculas'] });
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Error al cambiar estado');
+    },
+  });
+};
+
+// Hook para eliminar matrícula (SOLO ADMIN)
+export const useEliminarMatricula = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: eliminarMatricula,
+    onSuccess: () => {
+      toast.success('Matrícula eliminada permanentemente');
+      queryClient.invalidateQueries({ queryKey: ['matriculas'] });
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Error al eliminar matrícula');
+    },
+  });
 };

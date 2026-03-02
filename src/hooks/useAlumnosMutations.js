@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { crearAlumno, actualizarAlumno } from '@/services/alumnosService';
+import { crearAlumno, actualizarAlumno, eliminarAlumno } from '@/services/alumnosService';
 import { toast } from 'sonner';
 
 // Hook para crear alumno
@@ -36,4 +36,20 @@ export const useActualizarAlumno = () => {
   });
 
   return mutation;
+};
+
+// Hook para eliminar alumno
+export const useEliminarAlumno = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => eliminarAlumno(id),
+    onSuccess: () => {
+      toast.success('Alumno eliminado correctamente');
+      queryClient.invalidateQueries({ queryKey: ['alumnos'] });
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Error al eliminar alumno');
+    }
+  });
 };

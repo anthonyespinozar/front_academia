@@ -1,4 +1,4 @@
-import { makeGetRequest, makePostRequest, makePutRequest } from '@/utils/api';
+import { makeGetRequest, makePostRequest, makePutRequest, makeDeleteRequest } from '@/utils/api';
 
 // Listar todos los alumnos (ADMIN/TRABAJADOR)
 // GET /api/alumnos
@@ -22,4 +22,10 @@ export async function crearAlumno(data) {
 // PUT /api/alumnos/:id
 export async function actualizarAlumno(id, data) {
   return await makePutRequest(`/api/alumnos/${id}`, data);
+}
+
+// Eliminar alumno (ADMIN/TRABAJADOR)
+// DELETE /api/alumnos/:id
+export async function eliminarAlumno(id) {
+  return await makeDeleteRequest(`/api/alumnos/${id}`);
 }

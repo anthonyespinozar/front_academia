@@ -36,15 +36,21 @@ const navigation = [
     roles: [ROLES.PADRE],
   },
 
-  // TUTOR (rol_id = 4) - Corroboración primero (mejora UX)
+  // TUTOR (rol_id = 4)
   {
-    name: 'Corroborar asistencias',
+    name: 'Mi Panel',
+    href: '/tutor',
+    icon: HomeIcon,
+    roles: [ROLES.TUTOR],
+  },
+  {
+    name: 'Asistencias',
     href: '/tutor/asistencias',
     icon: ClipboardDocumentListIcon,
     roles: [ROLES.TUTOR],
   },
   {
-    name: 'Alumnos asignados',
+    name: 'Estudiantes',
     href: '/tutor/alumnos',
     icon: UserGroupIcon,
     roles: [ROLES.TUTOR],
@@ -130,7 +136,7 @@ export function Sidebar({ user }) {
     }
   };
 
-  const filteredNavigation = navigation.filter(item => 
+  const filteredNavigation = navigation.filter(item =>
     user?.rol_id && item.roles.includes(user.rol_id)
   );
 
@@ -149,7 +155,7 @@ export function Sidebar({ user }) {
       {/* Sidebar */}
       <div className={`${isOpen ? 'translate-x-0' : '-translate-x-full'} 
           lg:translate-x-0 fixed lg:static z-40 flex h-full w-64 flex-col bg-gray-900 shadow-xl transform transition-transform duration-300`}>
-        
+
         {/* Logo */}
         <div className="hidden lg:flex h-16 items-center justify-center border-b border-gray-800">
           <span className="text-2xl font-bold text-blue-400">Deoxy Academia</span>
@@ -165,17 +171,15 @@ export function Sidebar({ user }) {
               <div key={item.name} className="space-y-1">
                 <button
                   onClick={() => toggleSubmenu(item)}
-                  className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 ${
-                    isActive
+                  className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 ${isActive
                       ? 'bg-gray-800 text-white'
                       : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center">
                     <item.icon
-                      className={`mr-3 h-5 w-5 ${
-                        isActive ? 'text-blue-400' : 'text-gray-400 group-hover:text-white'
-                      }`}
+                      className={`mr-3 h-5 w-5 ${isActive ? 'text-blue-400' : 'text-gray-400 group-hover:text-white'
+                        }`}
                     />
                     {item.name}
                   </div>
@@ -194,11 +198,10 @@ export function Sidebar({ user }) {
                       <Link
                         key={subitem.name}
                         href={subitem.href}
-                        className={`block rounded-md px-2 py-1.5 text-sm transition-all duration-150 ${
-                          pathname === subitem.href
+                        className={`block rounded-md px-2 py-1.5 text-sm transition-all duration-150 ${pathname === subitem.href
                             ? 'bg-gray-800 text-blue-400'
                             : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                        }`}
+                          }`}
                       >
                         {subitem.name}
                       </Link>

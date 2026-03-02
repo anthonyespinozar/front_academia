@@ -1,141 +1,264 @@
 'use client';
 
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { alumnoSchema } from '@/schemas/alumnosSchemas';
 import { useCrearAlumno } from '@/hooks/useAlumnosMutations';
 import { usePadres } from '@/hooks/usePadresTrabajador';
+import { useUbicacion } from '@/hooks/useUbicacion';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { User, Calendar, BookOpen, MapPinned, GraduationCap, Users, Building2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 /**
- * Formulario para crear un alumno
- * Requiere: padre_id (debe existir un padre primero)
+ * Formulario para crear un alumno con validación completa y nuevo diseño
  */
 export function FormCrearAlumno({ onSuccess }) {
   const { padres, isLoading: isLoadingPadres } = usePadres();
+  const { ciudades, distritos, isLoadingCiudades, isLoadingDistritos, cargarDistritos } = useUbicacion();
   const crearAlumnoMutation = useCrearAlumno();
-  const [formData, setFormData] = useState({
-    nombres: '',
-    apellidos: '',
-    fecha_nacimiento: '',
-    padre_id: '',
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+    watch,
+  } = useForm({
+    resolver: zodResolver(alumnoSchema),
+    defaultValues: {
+      dni: '',
+      nombres: '',
+      apellidos: '',
+      fecha_nacimiento: '',
+      padre_id: '',
+      grado: '',
+      nivel_id: '',
+      ciudad_id: '',
+      distrito_id: ''
+    },
   });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const ciudadId = watch('ciudad_id');
 
-    if (!formData.padre_id) {
-      return;
-    }
-
+  const onSubmit = async (data) => {
     try {
-      const alumno = await crearAlumnoMutation.mutateAsync({
-        nombres: formData.nombres,
-        apellidos: formData.apellidos,
-        fecha_nacimiento: formData.fecha_nacimiento || null,
-        padre_id: Number(formData.padre_id),
+      await crearAlumnoMutation.mutateAsync({
+        ...data,
+        padre_id: parseInt(data.padre_id),
+        nivel_id: data.nivel_id ? parseInt(data.nivel_id) : null,
+        ciudad_id: data.ciudad_id ? parseInt(data.ciudad_id) : null,
+        distrito_id: data.distrito_id ? parseInt(data.distrito_id) : null,
       });
 
-      // Limpiar formulario
-      setFormData({
-        nombres: '',
-        apellidos: '',
-        fecha_nacimiento: '',
-        padre_id: '',
-      });
-
-      if (onSuccess) {
-        onSuccess(alumno);
-      }
+      reset();
+      if (onSuccess) onSuccess();
     } catch (error) {
-      // El error ya se maneja en el hook con toast
+      console.error('Error al crear alumno:', error);
     }
   };
 
-  if (isLoadingPadres) {
+  if (isLoadingPadres || isLoadingCiudades) {
     return (
-      <div className="flex items-center justify-center py-8">
+      <div className="flex h-40 items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-      {padres.length === 0 ? (
-        <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-4">
-          <p className="text-sm text-yellow-800">
-            No hay padres registrados. Primero debes crear un padre de familia.
-          </p>
+    <div className="card max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="gradient-navy -mx-6 -mt-6 mb-6 rounded-t-xl p-6 text-white">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <GraduationCap className="h-6 w-6 text-gold-400" />
+          Registrar Nuevo Alumno
+        </h2>
+        <p className="mt-1 text-sm text-navy-100">
+          Complete la información académica y personal del estudiante
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* Selección de Padre */}
+        <div className="form-section">
+          <h3 className="form-section-title">
+            <Users className="h-4 w-4" />
+            Apoderado Responsable
+          </h3>
+
+          <div className="relative">
+            <label className="label">
+              Padre de Familia <span className="text-red-500">*</span>
+            </label>
+            <select
+              {...register('padre_id')}
+              className={`input-field appearance-none ${errors.padre_id ? 'border-red-500' : ''}`}
+            >
+              <option value="">Seleccione un padre...</option>
+              {padres?.map((padre) => (
+                <option key={padre.id} value={padre.id}>
+                  {padre.apellidos}, {padre.nombres} - {padre.dni}
+                </option>
+              ))}
+            </select>
+            {errors.padre_id && <p className="error-message">{errors.padre_id.message}</p>}
+          </div>
+
+          {padres?.length === 0 && (
+            <div className="mt-2 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800 border border-yellow-200">
+              ⚠️ No hay padres registrados. Primero debe registrar al apoderado en el módulo de Padres.
+            </div>
+          )}
         </div>
-      ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
+
+        {/* Datos del Alumno */}
+        <div className="form-section">
+          <h3 className="form-section-title">
+            <User className="h-4 w-4" />
+            Datos del Estudiante
+          </h3>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* DNI */}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Padre de familia <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={formData.padre_id}
-                onChange={(e) => setFormData({ ...formData, padre_id: e.target.value })}
-                required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-              >
-                <option value="">Selecciona un padre</option>
-                {padres.map((padre) => (
-                  <option key={padre.id} value={padre.id}>
-                    {padre.email} {padre.nombres && `- ${padre.nombres} ${padre.apellidos}`}
-                  </option>
-                ))}
+              <label className="label">DNI <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                maxLength={8}
+                {...register('dni')}
+                className={`input-field ${errors.dni ? 'border-red-500' : ''}`}
+                placeholder="12345678"
+              />
+              {errors.dni && <p className="error-message">{errors.dni.message}</p>}
+            </div>
+
+            {/* Fecha Nacimiento */}
+            <div>
+              <label className="label">Fecha de Nacimiento <span className="text-red-500">*</span></label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
+                <input
+                  type="date"
+                  {...register('fecha_nacimiento')}
+                  className={`input-field pl-10 ${errors.fecha_nacimiento ? 'border-red-500' : ''}`}
+                />
+              </div>
+              {errors.fecha_nacimiento && <p className="error-message">{errors.fecha_nacimiento.message}</p>}
+            </div>
+
+            {/* Nombres */}
+            <div>
+              <label className="label">Nombres <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                {...register('nombres')}
+                className={`input-field ${errors.nombres ? 'border-red-500' : ''}`}
+                placeholder="Ej. Juan Gabriel"
+              />
+              {errors.nombres && <p className="error-message">{errors.nombres.message}</p>}
+            </div>
+
+            {/* Apellidos */}
+            <div>
+              <label className="label">Apellidos <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                {...register('apellidos')}
+                className={`input-field ${errors.apellidos ? 'border-red-500' : ''}`}
+                placeholder="Ej. Pérez Lozano"
+              />
+              {errors.apellidos && <p className="error-message">{errors.apellidos.message}</p>}
+            </div>
+          </div>
+        </div>
+
+        {/* Información Académica y Ubicación */}
+        <div className="form-section">
+          <h3 className="form-section-title">
+            <BookOpen className="h-4 w-4" />
+            Información Académica y Ubicación
+          </h3>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* Grado */}
+            <div>
+              <label className="label">Grado/Año</label>
+              <input
+                type="text"
+                {...register('grado')}
+                className="input-field"
+                placeholder="Ej. 5to Secundaria"
+              />
+            </div>
+
+            {/* Nivel (Simulado - Idealmente sería de DB) */}
+            <div>
+              <label className="label">Nivel Educativo</label>
+              <select {...register('nivel_id')} className="input-field">
+                <option value="">Seleccione...</option>
+                <option value="1">Primaria</option>
+                <option value="2">Secundaria</option>
+                <option value="3">Pre-Universitario</option>
               </select>
             </div>
 
+            {/* Ciudad */}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Fecha de nacimiento
-              </label>
-              <input
-                type="date"
-                value={formData.fecha_nacimiento}
-                onChange={(e) => setFormData({ ...formData, fecha_nacimiento: e.target.value })}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-              />
+              <label className="label">Ciudad</label>
+              <div className="relative">
+                <Building2 className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
+                <select
+                  {...register('ciudad_id', {
+                    onChange: (e) => cargarDistritos(e.target.value)
+                  })}
+                  className="input-field pl-10 appearance-none"
+                >
+                  <option value="">Seleccione una ciudad...</option>
+                  {ciudades.map((ciudad) => (
+                    <option key={ciudad.id} value={ciudad.id}>{ciudad.nombre}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
+            {/* Distrito */}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Nombres <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.nombres}
-                onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Apellidos <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.apellidos}
-                onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
-              />
+              <label className="label">Distrito</label>
+              <div className="relative">
+                <MapPinned className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
+                <select
+                  {...register('distrito_id')}
+                  className="input-field pl-10 appearance-none"
+                  disabled={!ciudadId}
+                >
+                  <option value="">Seleccione un distrito...</option>
+                  {distritos.map((distrito) => (
+                    <option key={distrito.id} value={distrito.id}>{distrito.nombre}</option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
+        </div>
 
+        <div className="flex justify-end pt-4">
           <button
             type="submit"
-            disabled={crearAlumnoMutation.isPending || !formData.padre_id}
-            className="mt-2 inline-flex w-full items-center justify-center rounded-full bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-400"
+            disabled={isSubmitting || padres?.length === 0}
+            className="btn-primary min-w-[200px]"
           >
-            {crearAlumnoMutation.isPending ? 'Creando...' : 'Crear alumno'}
+            {isSubmitting ? (
+              <>
+                <LoadingSpinner className="mr-2 h-4 w-4" />
+                Registrando...
+              </>
+            ) : (
+              'Registrar Alumno'
+            )}
           </button>
-        </>
-      )}
-    </form>
+        </div>
+      </form>
+    </div>
   );
 }

@@ -96,8 +96,8 @@ class AuthService {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        // El backend espera "email" y "password"
-        email: credentials.email,
+        // El backend espera "login" (email o username) y "password"
+        login: credentials.login,
         password: credentials.password
       }),
     });

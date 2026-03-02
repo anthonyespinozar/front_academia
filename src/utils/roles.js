@@ -81,6 +81,21 @@ export function hasAccessToRoute(rolId, route) {
     '/usuarios': [ROLES.ADMIN],
   };
 
-  const allowedRoles = routeRoles[route];
-  return allowedRoles ? allowedRoles.includes(rolId) : false;
+  // Verificar coincidencia exacta primero
+  if (routeRoles[route]) {
+    return routeRoles[route].includes(rolId);
+  }
+
+  // Verificar si la ruta empieza con alguna de las rutas definidas
+  // Ordenamos por longitud descendente para asegurar coincidencia con la ruta más específica
+  const matchingRoute = Object.keys(routeRoles)
+    .sort((a, b) => b.length - a.length)
+    .find(definedRoute => route.startsWith(definedRoute));
+
+  if (matchingRoute) {
+    return routeRoles[matchingRoute].includes(rolId);
+  }
+
+  // Si no hay coincidencia, denegar acceso por defecto (seguridad restrictiva)
+  return false;
 }
